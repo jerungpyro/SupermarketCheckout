@@ -1,0 +1,256 @@
+====================================================================
+  SUPERMARKET SELF-CHECKOUT SYSTEM - DOCUMENTATION
+====================================================================
+
+1. PROJECT OVERVIEW
+---------------------
+This is a Java console-based supermarket self-checkout application.
+It simulates a real-world checkout experience where customers scan
+items by barcode, apply discount vouchers, and receive a detailed
+receipt with tax and loyalty discounts.
+
+The system consists of three classes:
+  - Product.java       (Model class)
+  - Cart.java          (Business logic class)
+  - SelfCheckoutApp.java (Main driver class)
+
+
+====================================================================
+2. CLASS: Product.java
+====================================================================
+Purpose: Represents a single grocery item in the catalogue.
+
+Fields:
+  - barcode (String)      : Unique product identifier
+  - name    (String)      : Product display name
+  - price   (double)      : Price in Malaysian Ringgit (RM)
+
+Constructors:
+  - Product()
+      Default constructor. Sets barcode="" , name="" , price=0.0
+
+  - Product(String bc, String nm, double pr)
+      Normal constructor. Assigns each parameter to the matching field.
+
+  - Product(Product copy)
+      Copy constructor. Creates a new Product by copying another instance.
+
+Getters:
+  - getBarcode()  : Returns the product barcode
+  - getName()     : Returns the product name
+  - getPrice()    : Returns the product price
+
+Setters:
+  - setBarcode(String bc)  : Sets the barcode
+  - setName(String nm)     : Sets the name
+  - setPrice(double pr)    : Sets the price
+
+Printer:
+  - toString()
+      Returns a formatted string: "Barcode: X, Name: Y, Price: RMZ"
+
+
+====================================================================
+3. CLASS: Cart.java
+====================================================================
+Purpose: Manages the shopping cart - holds scanned items, handles
+vouchers, calculates totals, and prints receipts.
+
+Fields:
+  - items[]         (Product[]) : Array of unique products in cart
+  - quantities[]    (int[])     : Quantity of each product in cart
+  - itemCount       (int)       : Number of unique item types in cart
+  - appliedVoucher  (String)    : Voucher code that was applied
+  - discount        (double)    : Discount percentage from voucher
+  - MAX_ITEMS       (int)       : Maximum items the cart can hold (100)
+  - TAX_RATE        (double)    : SST tax rate (6% = 0.06)
+  - LOYALTY_THRESHOLD (double)  : Minimum spend for loyalty discount (RM200)
+  - LOYALTY_DISCOUNT (double)   : Loyalty discount rate (5% = 0.05)
+
+Constructor:
+  - Cart()
+      Initializes items/quantities arrays, sets itemCount=0,
+      appliedVoucher="" , discount=0.0
+
+Methods:
+
+  A. scanItem(String barcode, Product[] catalogue)
+     ---------------------------------------------------------------
+     Scans a product barcode and adds the item to the cart.
+     - Searches the catalogue for the matching barcode.
+     - If item already exists in cart, increments its quantity.
+     - If item is new, adds it as a new entry.
+     - Prints "Item Not Found" if barcode doesn't match any product.
+
+  B. displayCart()
+     ---------------------------------------------------------------
+     Displays a summary of all items currently in the cart along
+     with quantities, unit prices, and line totals.
+
+  C. applyVoucher(String code, String[] voucherCodes,
+                   double[] discountValues)
+     ---------------------------------------------------------------
+     Validates and applies a promo/voucher code.
+     - Checks if the entered code exists in voucherCodes[].
+     - If valid, stores the code and corresponding discount rate.
+     - If invalid, sets discount to 0.0 and notifies the user.
+
+  D. calculateTotal()
+     ---------------------------------------------------------------
+     Computes the final bill.
+     - Calculates subtotal (sum of price * qty for all items).
+     - Applies voucher discount on subtotal.
+     - If subtotal > RM200, applies additional 5% loyalty discount.
+     - Calculates 6% SST tax on the discounted amount.
+     - Prints the complete bill summary.
+
+  E. printReceipt()
+     ---------------------------------------------------------------
+     Prints an itemized official receipt to the console.
+     - Shows each item with quantity, unit price, and line total.
+     - Shows subtotal, discounts, tax, and final total.
+     - Includes a "Thank you" message at the bottom.
+
+
+====================================================================
+4. CLASS: SelfCheckoutApp.java
+====================================================================
+Purpose: The main driver class that runs the entire application.
+
+Method:
+  - main(String[] args)
+      Entry point. Contains the full checkout workflow.
+
+Workflow (step by step in main()):
+
+  Step 1 - Setup
+     - Creates two Scanner objects: scanNum (for numbers) and
+       scanText (for text input).
+     - Initializes a Product[] catalogue with 10 grocery items.
+     - Creates voucherCodes[] and discountValues[] arrays for
+       three promo codes: SAVE10 (10%), SAVE5 (5%), WELCOME (15%).
+     - Prints a welcome banner.
+
+  Step 2 - Scanning Loop
+     - Creates a new Cart object.
+     - Repeatedly prompts the user to enter a barcode.
+     - Calls cart.scanItem() for each entered barcode.
+     - The loop breaks when the user types "done".
+
+  Step 3 - Display Cart
+     - Calls cart.displayCart() to show the cart contents.
+
+  Step 4 - Apply Voucher
+     - Asks the user for a voucher code (or Enter to skip).
+     - Calls cart.applyVoucher() if a code was entered.
+
+  Step 5 - Calculate & Print
+     - Calls cart.calculateTotal() to compute the bill.
+     - Calls cart.printReceipt() to print the official receipt.
+     - Prints "Have a nice day!" farewell message.
+
+
+====================================================================
+5. COMPLETE WORKFLOW DIAGRAM
+====================================================================
+
+  START
+    |
+    v
+  Show Welcome Banner
+    |
+    v
+  Initialize Catalogue & Voucher Data
+    |
+    v
+  Create Empty Cart
+    |
+    +----> Enter Barcode
+    |         |
+    |         v
+    |      Is it "done"? ----yes----> Go to CHECKOUT
+    |         |
+    |         no
+    |         |
+    |         v
+    |      Scan Item (scanItem)
+    |      - Search catalogue for barcode
+    |      - Add item or increment quantity
+    |      - Print confirmation or "Not Found"
+    |         |
+    +---------+
+    |
+  CHECKOUT:
+    |
+    v
+  Display Cart Contents (displayCart)
+    |
+    v
+  Enter Voucher Code (or skip)
+    |
+    v
+  Apply Voucher (applyVoucher)
+    |
+    v
+  Calculate Total (calculateTotal)
+    - Subtotal
+    - Voucher discount
+    - Loyalty discount (if >RM200)
+    - Tax (6% SST)
+    - Final total
+    |
+    v
+  Print Receipt (printReceipt)
+    |
+    v
+  "Have a nice day!"
+    |
+    v
+  END
+
+
+====================================================================
+6. DISCOUNT & TAX FORMULAS
+====================================================================
+
+  subtotal       = sum of (item price * quantity) for all items
+
+  voucherDisc    = subtotal * voucher discount rate
+
+  loyaltyDisc    = subtotal * 0.05  (if subtotal > RM200)
+
+  totalDiscount  = voucherDisc + loyaltyDisc
+
+  afterDiscount  = subtotal - totalDiscount
+
+  tax            = afterDiscount * 0.06 (6% SST)
+
+  total          = afterDiscount + tax
+
+
+====================================================================
+7. PRODUCT CATALOGUE
+====================================================================
+
+  Barcode  Item              Price (RM)
+  -------  ----              ----------
+  001      Fresh Milk        6.50
+  002      Wholemeal Bread   3.50
+  003      Eggs (10 pcs)     12.00
+  004      Rice (5kg)        15.00
+  005      Cooking Oil       8.50
+  006      Sugar (1kg)       4.00
+  007      Ground Coffee     25.00
+  008      Cream Crackers    5.50
+  009      Mineral Water     3.00
+  010      Chocolate Bar     7.50
+
+Voucher Codes:
+  SAVE10   -> 10% off
+  SAVE5    ->  5% off
+  WELCOME  -> 15% off
+
+
+====================================================================
+END OF DOCUMENTATION
+====================================================================
